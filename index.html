@@ -37,7 +37,7 @@ header{display:flex;align-items:center;gap:22px;padding:18px calc(var(--g) + var
 header nav{margin-left:auto;display:flex;gap:clamp(14px,2vw,30px)}header nav a{padding-block:6px}header nav a:hover,footer a:hover{color:var(--redt)}
 
 .hero{height:clamp(470px,min(calc(100svh - 78px),56vw),940px);background:#8d7f6c}
-.hero .stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:100% 50%}.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.hero .stage video{transform-origin:50% 100%;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:100% 50%}.hero svg{position:absolute;inset:0;width:100%;height:100%}
 .hero .stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(var(--shade),.66),rgba(var(--shade),.4) 34%,transparent 64%),linear-gradient(transparent 62%,rgba(var(--shade),.36))}
 .hero image{opacity:0;transition:opacity 1s ease}.hero image.on{opacity:1}
 #beat{font-size:clamp(15px,1.25vw,19px)}#beat span{display:inline-flex;align-items:center;gap:7px;margin-right:17px}#beat i{width:13px;height:13px;border-radius:0 0 4px 4px}
@@ -200,12 +200,12 @@ pre{font-size:12.5px;line-height:1.55}.cite{padding-top:var(--p)}
 /* 6. the bars of the reasoning accuracy chart are cut; a wave marks the cut */
 #er i{position:relative}#er i::after{content:"";position:absolute;left:18px;top:-1px;width:16px;height:22px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 22'%3E%3Cpath d='M8-2C2 3 2 7 8 11S14 19 8 24' fill='none' stroke='%23f8f7f6' stroke-width='5'/%3E%3C/svg%3E")}
 /* 7. loading: a moving sheen until the first picture, a chip until the clip can play; marks and labels wait for the picture they sit on */
-.wait{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;display:flex;align-items:center;gap:9px;padding:10px 15px 11px 12px;border-radius:0 0 12px 12px;background:rgba(var(--shade),.72);color:#fff;font-weight:600;font-size:16px;line-height:1.2;opacity:0;transition:opacity .2s;pointer-events:none}
+.wait{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;display:flex;align-items:center;gap:9px;padding:10px 15px 11px 12px;border-radius:0 0 12px 12px;background:rgba(var(--shade),.72);color:#fff;font:700 17px/1.1 "WoRV Display",sans-serif;letter-spacing:0;opacity:0;transition:opacity .2s;pointer-events:none}
 .wait::before{content:"";width:18px;height:18px;border:3px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%}
 .busy>.wait{opacity:1;transition-delay:.25s}.busy>.wait::before{animation:spin .9s linear infinite}@keyframes spin{to{transform:rotate(1turn)}}
 .hold{transition:opacity .2s}.busy>.hold{opacity:0;pointer-events:none;transition-delay:.25s}
 .hero>.wait{left:auto;top:auto;transform:none;right:max(16px,var(--R) - 20px);bottom:max(16px,var(--R) - 20px)}
-.clip .wait{left:12px;top:0;transform:none;gap:7px;padding:7px 11px 8px 9px;font-size:14px}.clip .wait::before{width:14px;height:14px;border-width:2.5px}
+.clip .wait{left:12px;top:0;transform:none;gap:7px;padding:7px 11px 8px 9px;font-size:15px}.clip .wait::before{width:14px;height:14px;border-width:2.5px}
 .film>svg{transition:opacity .2s}.film.busy>svg{opacity:0;transition-delay:.25s}#talk:has(.film.busy) dt{opacity:.35}
 .obs div,.rows img{background-color:var(--face)}.obs u,.obs span{opacity:0;transition:opacity .25s}.obs .ok u,.obs .ok span{opacity:1}
 .film.busy,.clip .busy,.obs div:not(.ok){background-image:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.65) 50%,transparent 65%);background-size:220% 100%;animation:sheen 1.5s linear infinite}@keyframes sheen{from{background-position:160% 0}to{background-position:-60% 0}}
@@ -301,9 +301,11 @@ const seen=(el,f,threshold=.35)=>new IntersectionObserver(e=>f(e.at(-1).isInters
 const near=(el,f)=>{const o=new IntersectionObserver(e=>{if(e.some(x=>x.isIntersecting)){o.disconnect();f(el)}},{root:document,rootMargin:'100% 0px'});o.observe(el)},
 AV1=document.createElement('video').canPlayType('video/mp4; codecs="av01.0.08M.08"'),
 still1=v=>{v.poster=`media/${v.dataset.f}.webp`},load=v=>{cancelAnimationFrame(v.gl);v.gl=0;const f=v.dataset.f,x=AV1&&/^(teaser|talk|m2a|pro)/.test(f);v.near=1;still1(v);v.onerror=x?()=>{v.onerror=null;v.src=`media/${f}.mp4`}:null;v.src=`media/${f}${x?'.av1':''}.mp4`};
-// wind a clip to a step instead of cutting to it: at most 0.6 s, a little past the step and back; frames follow as fast as the browser finds them
-const calm=matchMedia('(prefers-reduced-motion:reduce)'),glide=(v,to,draw,done)=>{cancelAnimationFrame(v.gl);v.pause();const from=v.currentTime,D=to-from,ms=calm.matches?0:Math.min(600,280+25*Math.abs(D)),b=Math.abs(D)<4?1.7:1,t0=performance.now();
-const f=m=>{const k=ms?Math.min(1,Math.max(0,(m-t0)/ms)):1;if(k<1){const q=k-1,t=Math.max(0,Math.min(v.duration-.05,from+D*(1+(b+1)*q**3+b*q*q)));if(!v.seeking)v.currentTime=t;draw(t);v.gl=requestAnimationFrame(f)}else{v.gl=0;v.currentTime=to;draw(to);v.onstate?.();done()}};v.gl=requestAnimationFrame(f)};
+// wind a clip to a step instead of cutting to it: speed up, run past the step and swing back, under 0.8 s; the first frame is a wall it bounces off.
+// the picture (with its marks) is pulled along on the same spring, so the swing also shows where the recording stands still
+const calm=matchMedia('(prefers-reduced-motion:reduce)'),glide=(v,to,draw,done)=>{cancelAnimationFrame(v.gl);v.pause();const from=v.currentTime,D=to-from,g=Math.sign(D)||-1,ms=calm.matches?0:Math.min(780,520+20*Math.abs(D)),over=g*Math.min(.9,Math.max(.3,.1*Math.abs(D))),A=.6,t0=performance.now();
+if(ms)[v,v.parentNode.querySelector(':scope>svg')].forEach(x=>x?.animate([[0,1,0],[2.4,1.06,.5],[-1.4,1.035,.7],[.5,1.013,.86],[0,1,1]].map(([x,z,offset])=>({transform:`translateX(${g*x}%) scale(${z})`,offset,easing:'ease-in-out'})),{duration:ms+140}));
+const f=m=>{const k=ms?Math.min(1,Math.max(0,(m-t0)/ms)):1;if(k<1){const x=k/A,u=(k-A)/(1-A),y=x<1?from+(D+over)*(x<.5?2*x*x:1-2*(1-x)**2):to+over*Math.cos(4.7*u)*(1-u)**2,t=Math.min(v.duration-.05,Math.abs(y));if(!v.seeking)v.currentTime=t;draw(t);v.gl=requestAnimationFrame(f)}else{v.gl=0;v.currentTime=to;draw(to);v.onstate?.();done()}};v.gl=requestAnimationFrame(f)};
 // the chip shows while a clip that should run has no next frame; a browser that blocks autoplay keeps the still without it
 const busy=(v,box)=>{box.insertAdjacentHTML('beforeend','<span class="wait" aria-hidden="true">Loading</span>');const f=()=>box.classList.toggle('busy',!!v.near&&v.readyState<3&&!v.gl&&!v.ended&&!v.error&&!v.blocked);v.onstate=f;['loadstart','loadeddata','canplay','playing','waiting','seeking','seeked','ended','error'].forEach(x=>v.addEventListener(x,f));f()};
 const play=v=>v.play().then(()=>{v.blocked=0},e=>{v.blocked=e.name==='NotAllowedError';v.onstate?.()}),wake=(v,ok)=>{const f=()=>{if(ok()&&v.paused&&!v.ended&&!v.gl)play(v)};v.addEventListener('canplay',f);document.addEventListener('visibilitychange',f);['pointerup','touchend','pageshow'].forEach(x=>addEventListener(x,()=>setTimeout(f,60),{passive:true}))};
