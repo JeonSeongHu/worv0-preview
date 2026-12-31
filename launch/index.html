@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>WoRV-0 launch video (draft)</title>
-<style>body{margin:0;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;background:#fff;color:#6c5f62;font:600 16px/1 Pretendard,system-ui,sans-serif}
+<style>body{margin:0;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;background:#fff;color:#6c5f62;font:600 15px/1 Pretendard,system-ui,sans-serif}
 video{display:block;width:min(100vw,(100vh - 68px)*var(--r));width:min(100vw,(100svh - 68px)*var(--r));aspect-ratio:var(--r)}
-nav{display:flex}a{padding:14px 13px;color:inherit;text-decoration:none;white-space:nowrap}a[aria-current]{color:#c32}</style>
+nav{display:flex;max-width:480px}a{padding:15px min(2.2vw,14px);color:inherit;text-decoration:none;white-space:nowrap}a[aria-current]{color:#c32}</style>
 <video controls autoplay muted loop playsinline></video><nav><a href="?ko">한국어 1:1</a><a href="?wide-ko">한국어 16:9</a><a href="?en">English 1:1</a><a href="?wide">English 16:9</a></nav>
 <script>const k=['en','wide','wide-ko'].find(x=>location.search==='?'+x)||'ko',f=k==='en'?'':'-'+k,v=document.querySelector('video');v.style.setProperty('--r',/wide/.test(k)?'16/9':1);v.poster=`poster${f}.jpg?v=7`;v.src=`worv0-launch${f}.mp4?v=7`;document.querySelector(`a[href="?${k}"]`).setAttribute('aria-current','page')</script></html>
